@@ -1,0 +1,14 @@
+[
+  {
+    "id": 1,
+    "title": "Node.js Runtime & Event Loop",
+    "room": "Hall 9",
+    "seats": 45
+  },
+  {
+    "id": 2,
+    "title": "REST API Architecture",
+    "room": "Lab 6",
+    "seats": 35
+  }
+]

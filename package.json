@@ -1,0 +1,16 @@
+{
+  "name": "scratch2build-w7-lab",
+  "version": "1.0.0",
+  "description": "Scratch2Build Week 7 Offline Build Lab: Node.js Runtime, fs/promises & Modular Express APIs",
+  "type": "module",
+  "scripts": {
+    "demo1:raw": "node reference/01-node-raw-runtime.js",
+    "demo2:fs": "node reference/02-fs-promises-storage.js",
+    "demo3:express": "node reference/03-express-modular-server.js",
+    "block1": "node \"Block 1/server.js\"",
+    "block2": "node \"Block 2/challenge-server.js\""
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}

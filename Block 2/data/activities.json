@@ -1,0 +1,14 @@
+[
+  {
+    "id": 1,
+    "title": "FCAI Competitive Programming Bootcamp",
+    "category": "Tech",
+    "seats": 50
+  },
+  {
+    "id": 2,
+    "title": "UI/UX Design Systems Clinic",
+    "category": "Workshop",
+    "seats": 35
+  }
+]
