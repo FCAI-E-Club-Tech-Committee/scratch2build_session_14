@@ -17,7 +17,16 @@ async function saveActivities(activities) {
  *  - Return HTTP 200 with `{ count: list.length, data: list }`.
  */
 export async function getAllActivities(req, res) {
-  // Your implementation here...
+  try{
+    let list = await loadActivities();
+    if (req.query.category){
+      const targetCategory = String(req.query.category).trim().toLowerCase();
+      list = list.filter((item) => String(item.category || "").toLowerCase() === targetCategory);
+    }
+    return res.status(200).json({ count: list.length, data: list });
+  } catch(err) {
+    return res.status(500).json({error: "Failed to load activities",});
+  }
 }
 
 /**
@@ -27,7 +36,14 @@ export async function getAllActivities(req, res) {
  *  - Otherwise return HTTP 200 with `{ data: activity }`.
  */
 export async function getActivityById(req, res) {
-  // Your implementation here...
+  const id = Number(req.params.id);
+  const list = await loadActivities();
+  const activity = list.find((item)=> Number(item.id === id));
+
+  if (!activity){
+    return res.status(404).json({error: "Activity Not Found",});
+  }
+  return res.status(200).json({ data: activity });
 }
 
 /**
@@ -38,5 +54,27 @@ export async function getActivityById(req, res) {
  *    and return HTTP 201 with `{ message: "Activity created", data: newActivity }`.
  */
 export async function createActivity(req, res) {
-  // Your implementation here...
+  const { title, room, seats } = req.body || {};
+
+  if (!title || typeof title !== "string" || !room || typeof room !== "string" || typeof seats !== "number" || seats <= 0) {
+    return res.status(400).json({
+      error: "Validation failed: title, category, and positive seats required",
+    });
+  }
+
+  try {
+    const list = await loadWorkshops();
+    const nextId = list.length > 0 ? Math.max(...workshops.map((w) => w.id)) + 1 : 1;
+    const newWorkshop = { id: nextId, title: title.trim(), room: room.trim(), seats };
+
+    list.push(newWorkshop);
+    await saveActivities(list);
+
+    return res.status(201).json({
+      message: "Activity created",
+      data: newActivity,
+    });
+  } catch (err) {
+    return res.status(500).json({ error: "Failed to persist list" });
+  }
 }
