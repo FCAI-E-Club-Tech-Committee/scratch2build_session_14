@@ -9,5 +9,9 @@
  */
 export function requestLogger(req, res, next) {
   // Your implementation here...
+  const starttime=Date.now();
+  res.on("finish",()=>{
+    const ms=Date.now()-starttime;
+    console.log(`[${new Date().toISOString()}] ${req.method} ${req.originalUrl} -> ${res.statusCode} (${ms}ms)`);});
   next();
 }

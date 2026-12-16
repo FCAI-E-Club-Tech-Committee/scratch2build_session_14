@@ -18,6 +18,16 @@ async function saveActivities(activities) {
  */
 export async function getAllActivities(req, res) {
   // Your implementation here...
+  try{
+  const list=  await loadActivities();
+  if(req.query.category){
+
+  }
+   res.status(200).json({ count: list.length, data: list});
+  }
+  catch(error){
+   console.log(`state-${400}`);
+  }
 }
 
 /**
@@ -28,6 +38,20 @@ export async function getAllActivities(req, res) {
  */
 export async function getActivityById(req, res) {
   // Your implementation here...
+  try{
+   const data=Number(req.params.id);
+   const me=await loadActivities();
+   const activity= me.find((item)=>{  
+    return item.id === data;
+    });
+   if(!activity){
+    return res.status(404).json({ error: "Activity not found" });
+   }
+  res.status(200).json({data: activity});
+  }
+  catch(error){
+ 
+  }
 }
 
 /**
@@ -38,5 +62,26 @@ export async function getActivityById(req, res) {
  *    and return HTTP 201 with `{ message: "Activity created", data: newActivity }`.
  */
 export async function createActivity(req, res) {
+
   // Your implementation here...
+  try{
+    const data= await loadActivities();
+  const {title,category,seats}=req.body;
+  if (
+  typeof title !== "string" || title.trim().length === 0 ||
+  typeof category !== "string" || category.trim().length === 0 ||
+  typeof seats !== "number" || seats <= 0
+) {
+  return res.status(400).json({ error: "Validation failed: title, category, and positive seats required" });
+}
+  const id= Math.max(0, ...data.map(item => item.id)) + 1;
+  const newActivity={id,title,category,seats};
+  data.push(newActivity);
+  await saveActivities(data);
+   res.status(201).json({ message: "Activity created", data: newActivity});
+  }
+  
+  catch(error){
+  
+  } 
 }

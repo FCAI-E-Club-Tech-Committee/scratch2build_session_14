@@ -18,10 +18,12 @@ app.use(express.json());
 
 // TODO 1: Mount requestLogger above all routes
 // app.use(requestLogger);
-
+app.use(requestLogger);
 app.get("/api/activities", async (req, res) => {
   try {
+
     const list = await loadActivities();
+     
     return res.status(200).json({ count: list.length, data: list });
   } catch (err) {
     return res.status(500).json({ error: "Failed to read activities storage" });
@@ -36,7 +38,30 @@ app.get("/api/activities", async (req, res) => {
  */
 app.patch("/api/activities/:id/seats", async (req, res) => {
   // Your implementation here...
+  try{
+    const id =Number(req.params.id);
+    const seats=req.body.seats;
+    if(seats <=0){
+      res.status(404).json({ error: "Activity not found" })
+     }
+     const data= await loadActivities();
+     const activity=data.find((item)=>{
+      if(item.id==id){
+        item.seats=seats;
+        return true;
+      }
+      return false;
+     });
+     if(!activity){
+      res.status(404).json({ error: "Activity not found" });
+     }
+    
+     const saved= await saveActivities(data);
+     res.status(200).json({ message: "Seats updated", data: activity });
+  }
+  catch(error){
   res.status(501).json({ error: "Not implemented yet" });
+  }
 });
 
 /**
@@ -48,7 +73,18 @@ app.patch("/api/activities/:id/seats", async (req, res) => {
  */
 app.delete("/api/activities/:id", async (req, res) => {
   // Your implementation here...
+  try{
+    const id=Number(req.params.id);
+    const data= await loadActivities();
+    const index= data.findIndex((item)=>{return item.id==id});
+    if(!index){ res.status(404).json({ error: "Activity not found" });}
+    const deletedItem=data.splice(index,1);
+    const saved= await saveActivities(data);
+    res.status(200).json({ message: "Activity deleted", data: deletedItem });
+  }
+  catch(error){
   res.status(501).json({ error: "Not implemented yet" });
+  }
 });
 
 app.listen(PORT, () => {
