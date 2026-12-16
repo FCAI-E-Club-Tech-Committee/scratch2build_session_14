@@ -17,7 +17,7 @@ async function saveActivities(activities) {
 app.use(express.json());
 
 // TODO 1: Mount requestLogger above all routes
-// app.use(requestLogger);
+app.use(requestLogger);
 
 app.get("/api/activities", async (req, res) => {
   try {
@@ -30,29 +30,64 @@ app.get("/api/activities", async (req, res) => {
 
 /**
  * TODO 2: Implement PATCH /api/activities/:id/seats
- *  - Parse `Number(req.params.id)` and validate `req.body.seats` (positive number).
- *  - Find the matching activity; return 404 `{ error: "Activity not found" }` if missing.
- *  - Update `activity.seats`, persist with `await saveActivities(list)`, and return 200 `{ message: "Seats updated", data: activity }`.
  */
 app.patch("/api/activities/:id/seats", async (req, res) => {
-  // Your implementation here...
-  res.status(501).json({ error: "Not implemented yet" });
+  try {
+    const id = Number(req.params.id);
+    const { seats } = req.body || {};
+
+    if (typeof seats !== "number" || seats <= 0) {
+      return res.status(400).json({
+        error: "Validation failed: positive seats number required",
+      });
+    }
+
+    const list = await loadActivities();
+    const activity = list.find((item) => Number(item.id) === id);
+
+    if (!activity) {
+      return res.status(404).json({ error: "Activity not found" });
+    }
+
+    activity.seats = seats;
+    await saveActivities(list);
+
+    return res.status(200).json({
+      message: "Seats updated",
+      data: activity,
+    });
+  } catch (err) {
+    return res.status(500).json({ error: "Failed to update seats" });
+  }
 });
 
 /**
  * TODO 3: Implement DELETE /api/activities/:id
- *  - Parse `Number(req.params.id)` and find the matching activity index.
- *  - Return 404 `{ error: "Activity not found" }` if missing.
- *  - Remove the item from the list, persist with `await saveActivities(list)`,
- *    and return 200 `{ message: "Activity deleted", data: deletedItem }`.
  */
 app.delete("/api/activities/:id", async (req, res) => {
-  // Your implementation here...
-  res.status(501).json({ error: "Not implemented yet" });
+  try {
+    const id = Number(req.params.id);
+    const list = await loadActivities();
+    const index = list.findIndex((item) => Number(item.id) === id);
+
+    if (index === -1) {
+      return res.status(404).json({ error: "Activity not found" });
+    }
+
+    const [deletedItem] = list.splice(index, 1);
+    await saveActivities(list);
+
+    return res.status(200).json({
+      message: "Activity deleted",
+      data: deletedItem,
+    });
+  } catch (err) {
+    return res.status(500).json({ error: "Failed to delete activity" });
+  }
 });
 
 app.listen(PORT, () => {
   console.log(
-    `[Block 2 Server] Running on http://localhost:${PORT}/api/activities`,
+    `[Block 2 Server] Running on http://localhost:${PORT}/api/activities`
   );
 });
