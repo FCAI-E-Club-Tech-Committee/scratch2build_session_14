@@ -8,6 +8,18 @@
  *  3. Call `next()` so the request continues to your routes.
  */
 export function requestLogger(req, res, next) {
-  // Your implementation here...
+  // Record request start time
+  const start = Date.now();
+
+  // Listen for response finish
+  res.on("finish", () => {
+    const ms = Date.now() - start;
+
+    console.log(
+      `[${new Date().toISOString()}] ${req.method} ${req.originalUrl} -> ${res.statusCode} (${ms}ms)`
+    );
+  });
+
+  // Continue to the next middleware or route
   next();
 }

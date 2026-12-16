@@ -6,6 +6,8 @@
 
 import express from "express";
 
+import resourceRoutes from "./routes/resourceRoutes.js";
+
 const app = express();
 const PORT = process.env.PORT || 8000;
 
@@ -15,12 +17,15 @@ app.use(express.json());
 // Request telemetry middleware
 app.use((req, res, next) => {
   const start = Date.now();
+
   res.on("finish", () => {
     const duration = Date.now() - start;
+
     console.log(
-      `[${new Date().toISOString()}] ${req.method} ${req.originalUrl} -> ${res.statusCode} (${duration}ms)`,
+      `[${new Date().toISOString()}] ${req.method} ${req.originalUrl} -> ${res.statusCode} (${duration}ms)`
     );
   });
+
   next();
 });
 
@@ -33,15 +38,14 @@ app.get("/api/health", (req, res) => {
   });
 });
 
-// TODO: Mount your squad's domain routes from server/src/routes/
-// import resourceRoutes from "./routes/resourceRoutes.js";
-// app.use("/api/resources", resourceRoutes);
+// Mount routes
+app.use("/api/resources", resourceRoutes);
 
-// Centralized 404 handler for unknown API routes
+// 404 handler
 app.use((req, res) => {
-  res
-    .status(404)
-    .json({ error: `Route ${req.method} ${req.originalUrl} not found` });
+  res.status(404).json({
+    error: `Route ${req.method} ${req.originalUrl} not found`,
+  });
 });
 
 app.listen(PORT, () => {
