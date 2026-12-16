@@ -22,9 +22,16 @@ app.use(express.json());
 app.get("/api/activities", async (req, res) => {
   try {
     const list = await loadActivities();
-    return res.status(200).json({ count: list.length, data: list });
+
+    return res.status(200).json({
+      count: list.length,
+      data: list
+    });
+
   } catch (err) {
-    return res.status(500).json({ error: "Failed to read activities storage" });
+    return res.status(500).json({
+      error: "Failed to read activities storage"
+    });
   }
 });
 
@@ -35,8 +42,44 @@ app.get("/api/activities", async (req, res) => {
  *  - Update `activity.seats`, persist with `await saveActivities(list)`, and return 200 `{ message: "Seats updated", data: activity }`.
  */
 app.patch("/api/activities/:id/seats", async (req, res) => {
-  // Your implementation here...
-  res.status(501).json({ error: "Not implemented yet" });
+  try {
+    const id = Number(req.params.id);
+    const { seats } = req.body;
+
+    // Validate seats
+    if (typeof seats !== "number" || seats <= 0) {
+      return res.status(400).json({
+        error: "Positive seats number required"
+      });
+    }
+
+    const list = await loadActivities();
+
+    // Find activity
+    const activity = list.find((item) => item.id === id);
+
+    if (!activity) {
+      return res.status(404).json({
+        error: "Activity not found"
+      });
+    }
+
+    // Update seats
+    activity.seats = seats;
+
+    // Save changes
+    await saveActivities(list);
+
+    return res.status(200).json({
+      message: "Seats updated",
+      data: activity
+    });
+
+  } catch (err) {
+    return res.status(500).json({
+      error: "Failed to update seats"
+    });
+  }
 });
 
 /**
@@ -47,8 +90,36 @@ app.patch("/api/activities/:id/seats", async (req, res) => {
  *    and return 200 `{ message: "Activity deleted", data: deletedItem }`.
  */
 app.delete("/api/activities/:id", async (req, res) => {
-  // Your implementation here...
-  res.status(501).json({ error: "Not implemented yet" });
+  try {
+    const id = Number(req.params.id);
+
+    const list = await loadActivities();
+
+    // Find activity index
+    const index = list.findIndex((item) => item.id === id);
+
+    if (index === -1) {
+      return res.status(404).json({
+        error: "Activity not found"
+      });
+    }
+
+    // Remove activity
+    const deletedItem = list.splice(index, 1)[0];
+
+    // Save changes
+    await saveActivities(list);
+
+    return res.status(200).json({
+      message: "Activity deleted",
+      data: deletedItem
+    });
+
+  } catch (err) {
+    return res.status(500).json({
+      error: "Failed to delete activity"
+    });
+  }
 });
 
 app.listen(PORT, () => {
